@@ -36,13 +36,56 @@ All drawing routes require the same-origin Holm session. The prototype caps
 files at 1,000,000 bytes and checks the PNG header and declared dimensions; it
 does not decode images server-side.
 
+### Install from a release tag
+
+Once `holm/v0.1.0` is published on the fork, install the prebuilt app with:
+
+```sh
+holm app install github.com/merinm488/jspaint/holm@v0.1.0
+```
+
+Use `holm @<peer> app install ... --host <allowed-host>` to target a remote peer
+and an available, authorized hostname. Holm resolves `@v0.1.0` to the
+`holm/v0.1.0` tag and pins the release checksum. Nothing builds on install, so
+the tag must contain `holm/web/` and `holm/api/main.js`. The development branch
+is not an installable release.
+
+### Reproducible tests
+
+From the repository root with Node.js 22 or later:
+
+```sh
+node --test holm/test/api.test.mjs
+node holm/build.mjs
+npm ci --prefix holm/test
+npm exec --prefix holm/test -- playwright install chromium
+npm run --prefix holm/test test:browser
+```
+
+The API tests use in-memory Holm bindings. The browser test serves `holm/web/`
+on loopback and mocks the Holm routes; it covers sign-in UI, a PNG round trip,
+the scrollable picker, and return to device Open and Save after sign-out. Set
+`PLAYWRIGHT_CHANNEL=chrome` to use installed Chrome instead of downloading
+Chromium. Neither test substitutes for live Holm member isolation.
+
+### Verification record
+
 The live root loads the editor, the old `/server` page redirects, and signed-out
 drawing APIs return 401. A Chrome navigation from Holm's login page back to Paint
 (without signing in) returned without a Paint error dialog on generation 9. For
 generation 10, a local Chrome run with mocked APIs confirmed there is no storage
 toggle, signed-in Save and Open use the server, the collapsed 100-item picker
 works, and Save uses the device immediately after sign-out.
-A real signed-in save/reopen and two-member isolation test are still pending.
+On 2026-12-04, a live signed-in Chrome check on `mer-jspaint.fazt.sh` saved
+one check-mark PNG (HTTP 201). The owner's list and direct PNG requests returned
+HTTP 200, and the canvas reopened through File → Open matched the downloaded PNG
+pixel for pixel. The same list and direct PNG requests returned HTTP 401 when
+signed out.
+
+On 2026-12-04, a manual check with a different Holm member confirmed that the
+first member's test drawing was absent from both the Paint picker and the list
+API, and the exact drawing URL returned `drawing_not_found` (HTTP 404). An
+earlier run using the same Holm member in both profiles was not an isolation test.
 
 ### Two-account live check
 

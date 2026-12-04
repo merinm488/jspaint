@@ -1,0 +1,11 @@
+{
+  "name": "jspaint-holm-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test api.test.mjs",
+    "test:browser": "node browser-smoke.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
