@@ -1,0 +1,71 @@
+/* Do not animate the canvas when returning from Holm sign-in. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+
+.holm-menu-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.holm-menu-row > .menus {
+	flex: 1 0 auto;
+	max-width: 100%;
+}
+
+.holm-menu-row > button {
+	font: inherit;
+	margin-inline: auto 2px;
+	white-space: nowrap;
+}
+
+.holm-menu-row > .holm-account-avatar {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	inline-size: 22px;
+	block-size: 22px;
+	min-inline-size: 0;
+	min-block-size: 0;
+	appearance: none;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+	cursor: pointer;
+	font-size: 10px;
+	font-weight: bold;
+}
+
+.holm-menu-row > .holm-account-avatar:is(:hover, :active) {
+	background: transparent;
+	box-shadow: none;
+	padding: 0;
+}
+
+.holm-menu-row > .holm-account-avatar:focus-visible {
+	outline: 1px dotted currentColor;
+	outline-offset: 1px;
+}
+
+.holm-account-avatar > :is(img, span) {
+	inline-size: 100%;
+	block-size: 100%;
+	border-radius: 50%;
+}
+
+.holm-account-avatar img {
+	object-fit: cover;
+}
+
+.holm-account-avatar span {
+	background: var(--Highlight, #0054a6);
+	color: var(--HighlightText, #fff);
+	text-shadow: none;
+	text-align: center;
+	line-height: 22px;
+}
+
+@media print {
+	.holm-menu-row { display: none; }
+}
