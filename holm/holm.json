@@ -11,7 +11,14 @@
         "set": {
           "Content-Security-Policy": "default-src 'self'; script-src 'self' blob: https://jspaint.firebaseio.com https://www.youtube.com; worker-src 'self' blob:; frame-src 'self' https://youtube.com https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' data: blob: https: wss://jspaint.firebaseio.com; object-src 'none'"
         }
-      }
+      },
+      { "path": "/src/*", "set": { "Cache-Control": "public, max-age=300" } },
+      { "path": "/lib/*", "set": { "Cache-Control": "public, max-age=300" } },
+      { "path": "/styles/*", "set": { "Cache-Control": "public, max-age=300" } },
+      { "path": "/localization/*", "set": { "Cache-Control": "public, max-age=300" } },
+      { "path": "/images/*", "set": { "Cache-Control": "public, max-age=300" } },
+      { "path": "/audio/*", "set": { "Cache-Control": "public, max-age=300" } },
+      { "path": "/holm-storage/*", "set": { "Cache-Control": "public, max-age=300" } }
     ]
   }
 }

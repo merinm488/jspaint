@@ -53,8 +53,17 @@ try {
 		String.raw`if (!save_file_handle || file_name.match(/\.(svg|pdf)$/i)) {`,
 		String.raw`if (systemHooks.holmUseSaveAs?.() || !save_file_handle || file_name.match(/\.(svg|pdf)$/i)) {`);
 	const index = join(staged, "index.html");
+	// Let the browser fetch the editor's ordered classic scripts in parallel. Keep
+	// the script tags in place: localization uses document.write while parsing.
+	const html = readFileSync(index, "utf8");
+	const startupScripts = [...html.matchAll(/<script src="((?:lib\/[\w./$-]+|src\/app-localization\.js))"><\/script>/g)].map(([, path]) => path);
+	if (!startupScripts.includes("src/app-localization.js") || !startupScripts.includes("lib/jquery-3.4.1.min.js")) {
+		throw new Error("Holm startup script markers changed");
+	}
+	const preloads = startupScripts.map((path) => `<link rel="preload" as="script" href="${path}">`);
+	preloads.push('<link rel="modulepreload" href="src/app.js">');
 	// The view-transition opt-in must be available when Chrome reveals this document.
-	replaceOnce(index, "<head>", '<head>\n<style>@view-transition { navigation: auto; }</style>\n<script src="/holm-storage/navigation.js"></script>');
+	replaceOnce(index, "<head>", `<head>\n<style>@view-transition { navigation: auto; }</style>\n${preloads.join("\n")}\n<script src="/holm-storage/navigation.js"></script>`);
 	replaceOnce(index, "</head>", '<link rel="stylesheet" href="/holm-storage/account.css">\n</head>');
 	replaceOnce(index, "</body>", '<script type="module" src="/holm-storage/editor.js"></script>\n</body>');
 	mkdirSync(join(staged, "holm-storage"));

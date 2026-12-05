@@ -70,6 +70,18 @@ Chromium. Neither test substitutes for live Holm member isolation.
 
 ### Verification record
 
+On 2026-12-05, Chrome traces showed editor scripts starting late and public
+assets revalidating on return visits. The Holm build now preloads startup
+scripts without changing execution order, and Holm caches only public asset
+paths for five minutes. The root HTML still revalidates, and the account and
+drawing APIs still return `Cache-Control: private, no-store`.
+
+On generation 14, the first canvas appeared in 2.7–4.4 seconds in two fresh
+Chrome profiles, down from 15.9 seconds in the pre-change trace. Return visits
+reused almost all public assets; measured canvas times were 0.8 and 6.0 seconds,
+the slower visit spending 4.7 seconds waiting for the root response. Live
+Chrome sign-in navigation and return to the same recovery session still worked.
+
 The live root loads the editor, the old `/server` page redirects, and signed-out
 drawing APIs return 401. A Chrome navigation from Holm's login page back to Paint
 (without signing in) returned without a Paint error dialog on generation 9. For
